@@ -1,6 +1,12 @@
-# Introduction
+# pactum
 
 **pactum** is a REST API Testing Tool that combines the implementation of consumer driven contract library [Pact](https://docs.pact.io) for JavaScript.
+
+## Documentation
+
+* [Pactum](https://github.com/ASaiAnudeep/pactum/wiki)
+* [Component Testing](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)
+* [Mock Server](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)
 
 ## Installation
 
@@ -9,6 +15,8 @@ npm install --save-dev pactum
 ```
 
 ## Usage
+
+### Component Testing
 
 Running a single component test expectation.
 
@@ -28,7 +36,11 @@ it('should be a teapot', async () => {
 mocha /path/to/test
 ```
 
-Running a component test with the help of a mock server & a single pact interaction. 
+Learn more about pactum as a component tester [here](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)
+
+### Contract Testing
+
+Running a contract test with the help of a mock server & a single pact interaction. 
 If the pact interaction is not exercised, the test will fail.
 
 ```JavaScript
@@ -74,3 +86,14 @@ after(async () => {
 });
 ```
 
+### Mock Server
+
+Running **pactum** as a standalone mock server.
+
+```javascript
+const pactum = require('pactum');
+pactum.mock.setDefaultPort(3000);
+pactum.mock.start();
+```
+
+Learn more about pactum as a mock server [here](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)

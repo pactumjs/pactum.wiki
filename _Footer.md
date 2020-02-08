@@ -1,1 +1,0 @@
-[Learn about Component Testing with Pactum](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)

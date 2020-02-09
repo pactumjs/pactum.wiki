@@ -195,3 +195,7 @@ after(async () => {
 
 });
 ```
+
+--------------------------------------------------------------------------------------------------------------------------
+
+[![Contract Testing](https://img.shields.io/badge/PREV-Contract%20Testing-orange)](https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing)

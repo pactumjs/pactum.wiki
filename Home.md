@@ -99,3 +99,5 @@ pactum.mock.start();
 ```
 
 Learn more about pactum as a mock server [here](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)
+
+[![Component Testing](https://img.shields.io/badge/NEXT-Compnent%20Testing-green)](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)

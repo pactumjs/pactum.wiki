@@ -1,5 +1,7 @@
 # pactum
 
+![Build](https://github.com/ASaiAnudeep/pactum/workflows/Build/badge.svg?branch=master)
+
 **pactum** is a REST API Testing Tool that combines the implementation of consumer driven contract library [Pact](https://docs.pact.io) for JavaScript.
 
 ## Documentation
@@ -56,7 +58,6 @@ before(async () => {
 it('GET - one interaction', async () => {
   await pactum
     .addPactInteraction({
-      consumer: 'little-consumer',
       provider: 'projects-service',
       state: 'when there is a project with id 1',
       uponReceiving: 'a request for project 1',

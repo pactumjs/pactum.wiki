@@ -1,7 +1,7 @@
 * [**Pactum**](https://github.com/ASaiAnudeep/pactum/wiki)
 * [**Component Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)
 * [**Contract Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing)
-  * [**Interactions**](https://github.com/ASaiAnudeep/pactum/wiki/Interactions)
   * [**Consumer Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Consumer-Testing)
   * [**Provider Verification**](https://github.com/ASaiAnudeep/pactum/wiki/Provider-Verification)
+* [**Interactions**](https://github.com/ASaiAnudeep/pactum/wiki/Interactions)
 * [**Mock Server**](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)

@@ -1,8 +1,8 @@
 # Component Testing
 
-Component testing is defined as a software testing type, in which the testing is performed on each individual component separately without integrating with other components.
+Component testing is defined as a software testing type, in which the testing is performed on each component separately without integrating with other components.
 
-This tests are all about testing the functionality of individual service. During this, your service will be talking to other external services. But instead of talking to real external services, they talk to mock versions of external services.
+These tests are all about testing the functionality of individual service. During this, your service will be talking to other external services. But instead of talking to real external services, they talk to mock versions of external services.
 
 ## Table of contents
 
@@ -12,12 +12,13 @@ This tests are all about testing the functionality of individual service. During
   * [HTTP Methods](#http-methods)
   * [HTTP Expectations](#http-expectations)
   * [Request Settings](#request-settings)
+* [Examples](#examples)
 
 ## Getting Started
 
 ### Simple Test
 
-Lets assume you have an order-service which is a RESTFull API service running on port 3000.
+Let's assume you have an order-service which is a REST API service running on port 3000.
 Assuming all the external dependencies of the **order-service** are mocked.
 
 The below code will run an expectation on **order-service**.
@@ -52,15 +53,20 @@ HTTP requests are messages sent by the client to initiate an action on the serve
 
 #### pactum
 
-| Method                          | Description                               |
-| ------------------------------- | ----------------------------------------- |
-| `get('url')`                    | HTTP method                               |
-| `withQuery('postId', '1')`      | set of parameters attached to the url     |
-| `withHeaders({})`               | request headers                           |
-| `withBody('Hello')`             | request body                              |
-| `withJson({id: 1})`             | request json object                       |
-| `withGraphQLQuery('{ hero }')`  | graphQL query                             |
-| `withGraphQLVariables({})`      | graphQL variables                         |
+| Method                              | Description                               |
+| ----------------------------------- | ----------------------------------------- |
+| `get('url')`                        | HTTP method                               |
+| `withQuery('postId', '1')`          | set of parameters attached to the url     |
+| `withQueryParams({'postId': '1'})`  | set of parameters attached to the url     |
+| `withHeaders({})`                   | request headers                           |
+| `withBody('Hello')`                 | request body                              |
+| `withJson({id: 1})`                 | request json object                       |
+| `withGraphQLQuery('{ hero }')`      | graphQL query                             |
+| `withGraphQLVariables({})`          | graphQL variables                         |
+| `withForm({})`                      | object to send as form data               |
+| `withMultiPartFormData('','', {})`  | object to send as multi part form data    |
+| `__setLogLevel('DEBUG')`            | sets log level for troubleshooting        |
+| `__setRequestTimeout(2000)`         | sets request timeout                      |
 
 ```javascript
 const pactum = require('pactum');
@@ -203,7 +209,7 @@ Default options are configured for all the requests
 ### setBaseUrl
 Type: `Function`<br>
 
-Sets the base url for all the HTTP requests.
+Sets the base URL for all the HTTP requests.
 
 ```javascript
 pactum.request.setBaseUrl('http://localhost:3000');
@@ -215,7 +221,7 @@ pactum.get('/api/projects');
 Type: `Function`<br>
 
 Sets the default timeout for all the HTTP requests.
-Default value is 3000ms
+The default value is 3000ms
 
 ```javascript
 // sets default timeout to 5000ms
@@ -225,12 +231,200 @@ pactum.request.setDefaultTimeout(5000);
 ### setDefaultHeader
 Type: `Function`<br>
 
-Sets default headers for all the HTTP requests. Default header will be overridden if provided at spec level.
+Sets default headers for all the HTTP requests. The default header will be overridden if provided at the spec level.
 
 ```javascript
 pactum.request.setDefaultHeader('Authorization', 'Basic xxxxx');
 pactum.request.setDefaultHeader('content-type', 'application/json');
 ```
+
+----------------------------------------------------------------------------------------------------------------
+
+<a href="https://github.com/ASaiAnudeep/pactum/wiki" >
+  <img src="https://img.shields.io/badge/PREV-Home-orange" alt="Home" align="left" style="display: inline;" />
+</a>
+<a href="https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing" >
+  <img src="https://img.shields.io/badge/NEXT-Contract%20Testing-blue" alt="Contract Testing" align="right" style="display: inline;" />
+</a>
+
+<br>
+
+----------------------------------------------------------------------------------------------------------------
+
+
+# Examples
+
+Refer the below examples to get started with component testing.
+
+## Simple Component Tests
+
+```javascript
+const pactum = require('pactum');
+
+describe('JSON Placeholder', () => {
+
+  it('GET', async () => {
+    await pactum
+      .get('https://jsonplaceholder.typicode.com/posts/1')
+      .expectStatus(200)
+      .expectHeader('content-type', 'application/json; charset=utf-8')
+      .expectHeader('connection', /\w+/)
+      .expectJsonLike({
+        userId: 1,
+        id: 1
+      })
+      .expectJsonSchema({
+        "properties": {
+          "userId": {
+            "type": "number"
+          }
+        },
+        "required": ["userId", "id"]
+      })
+      .toss();
+  });
+
+  it('GET - with query', async () => {
+    await pactum
+      .get('https://jsonplaceholder.typicode.com/comments')
+      .withQuery('postId', 1)
+      .expectStatus(200)
+      .expectHeaderContains('content-type', 'application/json')
+      .expectJsonLike([
+        {
+          postId: 1,
+          id: 1,
+          name: /\w+/
+        }
+      ])
+      .toss();
+  });
+
+  it('POST - with body', async () => {
+    await pactum
+      .post('https://jsonplaceholder.typicode.com/posts')
+      .withHeaders({
+        "content-type": "application/json"
+      })
+      .withBody({
+        title: 'foo',
+        body: 'bar',
+        userId: 1
+      })
+      .expectStatus(201)
+      .toss();
+  });
+
+  it('PUT', async () => {
+    await pactum
+      .put('https://jsonplaceholder.typicode.com/posts/1')
+      .withJson({
+        id: 1,
+        title: 'foo',
+        body: 'bar',
+        userId: 1
+      })
+      .expectStatus(200)
+      .toss();
+  });
+
+})
+```
+
+## Component Tests With Mock Server
+
+During component testing, your service will be running in a controlled environment. Instead of taking to external services, it will be communicating with a mock server.
+
+**pactum** comes with a mock server where you will able to control the behavior of each external service. *Interactions* are a way to instruct the mock server to simulate the behavior of external services. 
+
+Multiple interactions can be added to the mock server before execution of a test case through `addMockInteraction` or `addPactInteraction` methods. If these interactions are not exercised then test case will fail. If an unexpected request is received by the mock server, it will respond with *404* - *Interaction Not Found*. All interactions added at test case level will be removed after its execution. Use `__setLogLevel('DEBUG')` method to see the logs from the mock server for troubleshooting purpose.
+
+Learn more about interactions at [Interactions](https://github.com/ASaiAnudeep/pactum/wiki/Interactions)
+
+```javascript
+const pactum = require('pactum');
+
+describe('Mock', () => {
+
+  before(async () => {
+    await pactum.mock.start();
+  });
+
+  it('GET - one interaction - with one query', async () => {
+    await pactum
+      // this mock interaction will removed after the execution of current spec.
+      .addMockInteraction({
+        withRequest: {
+          method: 'GET',
+          path: '/api/projects/1',
+          query: {
+            name: 'fake'
+          }
+        },
+        willRespondWith: {
+          status: 200,
+          headers: {
+            'content-type': 'application/json'
+          },
+          body: {
+            id: 1,
+            name: 'fake'
+          }
+        }
+      })
+      .get('http://localhost:9393/api/projects/1')
+      .withQuery('name', 'fake')
+      .expectStatus(200)
+      .expectJsonLike({
+        id: 1,
+        name: 'fake'
+      })
+      .toss();
+  });
+
+  it('GET - multiple interactions', async () => {
+    await pactum
+      .addMockInteraction({
+        withRequest: {
+          method: 'GET',
+          path: '/api/projects/1'
+        },
+        willRespondWith: {
+          status: 200,
+          body: {
+            id: 1
+          }
+        }
+      })
+      .addMockInteraction({
+        withRequest: {
+          method: 'GET',
+          path: '/api/projects/2'
+        },
+        willRespondWith: {
+          status: 200,
+          body: {
+            id: 2
+          }
+        }
+      })
+      .get('http://localhost:9393/api/projects')
+      .withQuery('name', 'fake')
+      .expectStatus(200)
+      .expectJsonLike({
+        id: 1,
+        name: 'fake'
+      })
+      .toss();
+  });
+
+  after(async () => {
+    await pactum.mock.stop();
+  });
+
+});
+```
+
 
 ----------------------------------------------------------------------------------------------------------------
 

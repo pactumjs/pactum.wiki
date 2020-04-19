@@ -73,7 +73,7 @@ Returns: `Promise`<br>
 | `pactBrokerToken`           | bearer token for Pact Broker authentication                                           |
 | `publishVerificationResult` | publish verification result to Broker                                                 |
 
------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------
 
 <a href="https://github.com/ASaiAnudeep/pactum/wiki/Consumer-Testing" >
   <img src="https://img.shields.io/badge/PREV-Consumer%20Testing-orange" alt="Consumer Testing" align="left" style="display: inline;" />

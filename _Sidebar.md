@@ -1,5 +1,5 @@
 * [**Pactum**](https://github.com/ASaiAnudeep/pactum/wiki)
-* [**API Testing**](https://github.com/ASaiAnudeep/pactum/API-Testing)
+* [**API Testing**](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing)
 * [**Component Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)
 * [**Contract Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing)
   * [**Consumer Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Consumer-Testing)

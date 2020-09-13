@@ -2,16 +2,19 @@
 
 ![Build](https://github.com/ASaiAnudeep/pactum/workflows/Build/badge.svg?branch=master)
 ![Coverage](https://img.shields.io/codeclimate/coverage/ASaiAnudeep/pactum)
+![Downloads](https://img.shields.io/npm/dt/pactum)
+![Size](https://img.shields.io/bundlephobia/minzip/pactum)
+![Platform](https://img.shields.io/node/v/pactum)
 
-**pactum** is a REST API Testing Tool that comes with a *mock server* & combines the implementation of a consumer driven contract library [Pact](https://docs.pact.io) for JavaScript.
+**pactum** is a REST API Testing Tool used to write e2e, integration, contract & component or service level tests. It comes with a powerful *mock server* which can control the state of external dependencies & combines the implementation of a consumer-driven contract library [Pact](https://docs.pact.io) for JavaScript.
 
-In simple words, **pactum** helps in testing API endpoints. It comes with a HTTP server that acts as a mock or service virtualization tool which enables to control the state of all external dependencies. It is *simple*, *fast*, *easy* and *fun* to use.
+This library can be integrated with test runners like **cucumber**, **mocha**, **jest** or any other runners. It is *simple*, *fast*, *easy* and *fun* to use.
 
 ## Documentation
 
-Learn more about **pactum** from following links
+This readme offers an introduction to the library. For more information visit the following links.
 
-* [Pactum](https://github.com/ASaiAnudeep/pactum/wiki)
+* [API Testing](https://github.com/ASaiAnudeep/pactum/wiki)
 * [Component Testing](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)
 * [Contract Testing](https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing)
   * [Consumer Testing](https://github.com/ASaiAnudeep/pactum/wiki/Consumer-Testing)
@@ -25,24 +28,22 @@ Learn more about **pactum** from following links
 # install pactum as a dev dependency
 npm install --save-dev pactum
 
-# install a test framework to run pactum tests
-# mocha / jest / jasmine
+# install a test runner to run pactum tests
+# mocha / jest / cucumber
 npm install --save-dev mocha
 ```
 
 # Usage
 
-pactum can be used for
+**pactum** can be used for all levels of testing in a test pyramid. It can also act as an standalone mock server to generate contracts for consumer driven contract testing.
 
-* [Component Testing](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)
-* [Contract Testing](https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing)
-* [Mock Server](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)
+## API Testing
 
-## Component Testing
+Tests in **pactum** are clear and comprehensive. It uses numerous descriptive methods to build your requests and expectations. Learn more about these methods at [API Testing](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing#request-making).
 
-Component testing is defined as a software testing type, in which the testing is performed on each component separately without integrating with other components.
+### Simple Test Cases
 
-Running a single component test expectation.
+Running simple api test expectations.
 
 ```javascript
 const pactum = require('pactum');
@@ -50,8 +51,18 @@ const pactum = require('pactum');
 it('should be a teapot', async () => {
   await pactum
     .get('http://httpbin.org/status/418')
-    .expectStatus(418)
-    .toss();
+    .expectStatus(418);
+});
+
+it('should save a new user', async () => {
+  await pactum
+    .post('https://jsonplaceholder.typicode.com/users')
+    .withHeader('Authorization', 'Basic xxxx')
+    .withJson({
+      name: 'bolt',
+      email: 'bolt@swift.run'
+    })
+    .expectStatus(200);
 });
 ```
 
@@ -60,61 +71,189 @@ it('should be a teapot', async () => {
 mocha /path/to/test
 ```
 
-Running a complex component test expectation.
+### Complex HTTP Assertions
+
+It allows verification of returned status codes, headers, body, json objects, json schemas & response times. Learn more about available assertions at [API Testing](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing#resonse-validation)
+
+Running complex component test expectations.
 
 ```javascript
-const pactum = require('pactum');
-
-it('should add a new post', () => {
+it('should have a user with id', () => {
   return pactum
-    .post('https://jsonplaceholder.typicode.com/posts')
-    .withJson({
-      title: 'foo',
-      body: 'bar',
-      userId: 1
-    })
-    .withHeaders({
-      "Content-Type": "application/json; charset=UTF-8"
-    })
+    .get('https://jsonplaceholder.typicode.com/users/1')
     .expectStatus(201)
-    .expectHeader('content-type', 'application/json; charset=utf-8')
-    .expectJson({
-      id: '1'
-    });
+    .expectHeaderContains('content-type', 'application/json')
+    // performs partial deep equal
+    .expectJsonLike([
+      {
+        "id": /\d+/,
+        "name": "Bolt",
+        "address": [
+          {
+            "city": "NewYork"
+          }
+        ]
+      }
+    ])
+    .expectJsonSchema({
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: {
+            type: 'number'
+          }
+        }
+      }
+    })
+    .expectJsonQueryLike('[0].address[*].city', ['Boston', 'NewYork'])
+    .expectResponseTime(100);
 });
 ```
 
-Running a component test expectation with mocking external dependency (AWS DynamoDB).
+It also allows us to break assertions into multiple steps that makes our expectations much more clearer.
+
+```javascript
+const pactum = require('pactum');
+const expect = pactum.expect;
+
+describe('Chai Like Assertions', () => {
+
+  let spec = pactum.spec();
+  let response;
+
+  it('given a user is requested', () => {
+    spec.get('http://localhost:9393/api/users/snow');
+  });
+
+  it('should return a response', async () => {
+    response = await spec.toss();
+  });
+
+  it('should return a status 200', () => {
+    expect(response).to.have.status(200);
+  });
+
+  it('should return a valid user', async () => {
+    spec.response().to.have.json({ name: 'snow'});
+  });
+
+});
+```
+
+We can also add custom expect handlers that are ideal to make much more complicated assertions by taking advantage of popular assertion libraries like [chai](https://www.npmjs.com/package/chai)
+
+```javascript
+await pactum
+  .post('https://jsonplaceholder.typicode.com/posts')
+  .withJson({
+    title: 'foo',
+    body: 'bar',
+    userId: 1
+  })
+  .expectStatus(201)
+  .expect(({res}) => { /* Custom Assertion Code */ });
+```
+
+### Nested Dependent HTTP Calls
+
+API testing is naturally asynchronous, which can make tests complex when these tests need to be chained. **Pactum** allows us to return custom data from the response that can be passed to next tests using [json-query](https://www.npmjs.com/package/json-query) or custom handler functions. Learn more about it at [API Testing](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing#nested-dependent-http-calls)
+
+```javascript
+const pactum = require('pactum');
+const expect = require('chai').expect;
+
+it('should return all posts and first post should have comments', async () => {
+  const postID = await pactum
+    .get('http://jsonplaceholder.typicode.com/posts')
+    .expectStatus(200)
+    .returns('[0].id');
+  const response = await pactum
+    .get(`http://jsonplaceholder.typicode.com/posts/${postID}/comments`)
+    .expectStatus(200);
+  const comments = response.json;
+  expect(comments).deep.equals([]);
+});
+```
+
+### Retry Mechanism
+
+Some API operations will take time & for such scenarios **pactum** allows us to add custom retry handlers that will wait for specific conditions to happen before attempting to make assertions on the response. (*Make sure to update test runners default timeout*) 
+
+```javascript
+await pactum
+  .get('https://jsonplaceholder.typicode.com/posts/12')
+  .retry({
+    count: 2,
+    delay: 2000,
+    strategy: ({res}) => { return res.statusCode === 202 }
+  })
+  .expectStatus(200);
+```
+
+### Data Management
+
+Data management is made easy with this library by using the concept of *Data Templates* & *Data Maps*. Learn more about data management with **pactum** at [API Testing](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing#data-management)
+
+```javascript
+const stash = pactum.stash;
+
+stash.loadDataTemplates({
+  'User.New': {
+    FirstName: 'Jon',
+    LastName: 'Snow'
+  }      
+});
+
+await pactum
+  .post('/api/users')
+  // json will be replaced with above template & overrides last name
+  .withJson({
+    '@DATA:TEMPLATE@': 'User.New',
+    '@OVERRIDES@': {
+      'LastName': 'Dragon'
+    }
+  });
+```
+
+Learn more about api testing with **pactum** at [API Testing](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing)
+
+## Component Testing
+
+Component testing is defined as a software testing type, in which the testing is performed on each component separately without integrating with other components. So the service under test might be talking to a mock server, instead of talking to real external services.
+
+**Pactum** comes with a mock server where you will able to control the behavior of each external service. Interactions are a way to instruct the mock server to simulate the behavior of external services. Learn more about interactions at [Interactions](https://github.com/ASaiAnudeep/pactum/wiki/Interactions).
+
+Running a component test expectation with mocking an external dependency.
 
 ```javascript
 const pactum = require('pactum');
 
 before(() => {
-  return pactum.mock.start();
+  // starts a mock server on port 3000
+  return pactum.mock.start(3000);
 });
 
-it('should not get non existing user', () => {
+it('should get jon snow details', () => {
   return pactum
-    .addMockInteraction({
-      withRequest: {
-        method: 'POST',
-        path: '/',
-        headers: {
-          'x-amz-target': 'DynamoDB_20120810.GetItem'
-        },
-        body: {
-          Key: { UserName: { S: 'brave' } },
-          TableName: 'Users'
-        }
-      },
-      willRespondWith: {
-        status: 200,
-        body: { Items: [] }
+    // adds interaction to mock server & removes it after the spec
+    .useInteraction({
+      get: '/api/address/4',
+      return: {
+        city: 'WinterFell',
+        country: 'The North'
       }
     })
-    .get('http://localhost:3333/users')
-    .withQuery('name', 'brave')
-    .expectStatus(404);
+    .get('http://localhost:3333/users/4')
+    .expectStatus(200)
+    .expectJson({
+      id: 4,
+      name: 'Jon Snow',
+      address: {
+        city: 'WinterFell',
+        country: 'The North'
+      }
+    });
 });
 
 after(() => {
@@ -146,14 +285,17 @@ If the pact interaction is not exercised, the test will fail.
 
 ```javascript
 const pactum = require('pactum');
+const mock = pactum.mock;
+const consumer = pactum.consumer;
 
 before(async () => {
-  await pactum.mock.start();
+  consumer.setConsumerName('consumer-service');
+  await mock.start();
 });
 
 it('GET - one interaction', async () => {
   await pactum
-    .addPactInteraction({
+    .usePactInteraction({
       provider: 'projects-service',
       state: 'when there is a project with id 1',
       uponReceiving: 'a request for project 1',
@@ -177,14 +319,15 @@ it('GET - one interaction', async () => {
     .expectJsonLike({
       id: 1,
       name: 'fake'
-    })
-    .toss();
+    });
 });
 
 after(async () => {
-  await pactum.mock.stop();
+  await mock.stop();
+  await consumer.publish(/* publish options */);
 });
 ```
+
 Learn more about **pactum** as a consumer tester at [Consumer Testing](https://github.com/ASaiAnudeep/pactum/wiki/Consumer-Testing)
 
 ### Provider Verification
@@ -206,17 +349,21 @@ Learn more about **pactum** as a provider verifier at [Provider Verification](ht
 
 Mock Server allows you to mock any server or service via HTTP or HTTPS, such as a REST endpoint. Simply it is a simulator for HTTP-based APIs.
 
-**pactum** can act as a standalone *mock server* or as a *service virtualization* tool. It comes with a powerful request & response matching.
+**pactum** can act as a standalone *mock server* or as a *service virtualization* tool. It comes with a **powerful request & response matching**.
 
 Running **pactum** as a standalone *mock server*.
 
 ```javascript
 const pactum = require('pactum');
+const { regex } = pactum.matchers;
 
-pactum.mock.addDefaultMockInteraction({
+pactum.mock.addMockInteraction({
   withRequest: {
     method: 'GET',
-    path: '/api/projects/1'
+    path: '/api/projects',
+    query: {
+      date: regex(/^\d{4}-\d{2}-\d{2}$/)
+    }
   },
   willRespondWith: {
     status: 200,
@@ -235,8 +382,12 @@ pactum.mock.start(3000);
 
 Learn more about **pactum** as a *mock server* at [Mock Server](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)
 
+# Notes
+
+Inspired from [frisby](https://docs.frisbyjs.com/) testing style & [pact](https://docs.pact.io) interactions.
+
 ----------------------------------------------------------------------------------------------------------------
 
-<a href="https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing" >
-  <img src="https://img.shields.io/badge/NEXT-Component%20Testing-blue" alt="Component Testing" align="right" style="display: inline;" />
+<a href="https://github.com/ASaiAnudeep/pactum/wiki/API-Testing" >
+  <img src="https://img.shields.io/badge/NEXT-API%20Testing-blue" alt="API Testing" align="right" style="display: inline;" />
 </a>

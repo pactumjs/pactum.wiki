@@ -12,9 +12,9 @@ Instead of using different tools for each test type, **pactum** comes with all t
 
 * Extremely lightweight.
 * Quick & easy to send requests & validate responses.
-* Easy to chain multiple requests.
-* Fully customizable Retry Mechanism.
 * Out of the box Data Management.
+* Easy to chain multiple requests.
+* Fully customizable Retry Mechanisms, Assertions.
 * Works with any of the test runners like **mocha**, **cucumber**, **jest**.
 * Ideal for *component testing*, *contract testing* & *e2e testing*.
 * Ability to control the behavior of external services with a powerful mock server. (*learn more at [Component Testing](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)*)
@@ -91,7 +91,7 @@ We can build the request & expectations by chaining the descriptive methods offe
 it('should have a user with name bolt', () => {
   return pactum.spec()
     .get('http://localhost:9393/api/users')
-    .withQueryParam('name', 'bolt')
+    .withQueryParams('name', 'bolt')
     .expectStatus(200)
     .expectJson({
       "id": 1,
@@ -136,7 +136,7 @@ describe('should have a user with name bolt', () => {
   });
 
   it('with name bolt', () => {
-    spec.withQueryParam('name', 'bolt');
+    spec.withQueryParams('name', 'bolt');
   });
 
   it('should return a response', async () => {
@@ -179,10 +179,8 @@ To pass additional parameters to the request, we can chain or use the following 
 
 | Method                    | Description                               |
 | ------------------------- | ----------------------------------------- |
-| `withQueryParam`          | single query parameter                    |
-| `withQueryParams`         | multiple query parameters                 |
-| `withHeader`              | single request headers                    |
-| `withHeaders`             | multiple request headers                  |
+| `withQueryParams`         | request query parameters                  |
+| `withHeaders`             | request headers                           |
 | `withBody`                | request body                              |
 | `withJson`                | request json object                       |
 | `withGraphQLQuery`        | graphQL query                             |
@@ -195,13 +193,13 @@ To pass additional parameters to the request, we can chain or use the following 
 
 #### Query Params
 
-Use `withQueryParam` or `withQueryParams` methods to pass query parameters to the request. We are allowed to call the `query-param` methods multiple times to the same request.
+Use `withQueryParams` to pass query parameters to the request.
 
 ```javascript
 it('get random male user from India', async () => {
   await pactum.spec()
     .get('https://randomuser.me/api')
-    .withQueryParam('gender', 'male')
+    .withQueryParams('gender', 'male')
     .withQueryParams({
       'country': 'IND'
     })
@@ -211,14 +209,13 @@ it('get random male user from India', async () => {
 
 #### Headers
 
-Use `withHeader` or `withHeaders` methods to pass headers to the request. We are allowed to call the `header` methods multiple times to the same request.
+Use `withHeaders` to pass headers to the request.
 
 ```javascript
 it('get all comments', async () => {
   await pactum.spec()
     .get('https://jsonplaceholder.typicode.com/comments')
-    .withHeader('Authorization', 'Basic abc')
-    .withHeader('Accept', '*')
+    .withHeaders('Authorization', 'Basic abc')
     .withHeaders({
       'Content-Type': 'application/json'
     })
@@ -823,20 +820,20 @@ Now let's assume, your application no longer accepts the above JSON. It needs a 
 ```
 
 
-To solve these kind of problems, **pactum** comes with a concept of *Data Templates* & *Data Maps* to manage your test data. It helps us to re-use data across tests.
+To solve these kind of problems, **pactum** comes with a concept of *Data Templates* & *Data References* to manage your test data. It helps us to re-use data across tests.
 
 #### Data Template
 
 A Data Template is a standard format for a particular resource. Once a template is defined, it can be used across all the tests to perform a request.
 
-Use `stash.loadDataTemplates` to add a data template. To use the template in the tests, use `@DATA:TEMPLATE@` as key & the name of the template as value.
+Use `stash.addDataTemplate` to add a data template. To use the template in the tests, use `@DATA:TEMPLATE@` as key & the name of the template as value.
 
 ```javascript
 const pactum = require('pactum');
 const stash = pactum.stash;
 
 before(() => {
-  stash.loadDataTemplates({
+  stash.addDataTemplate({
     'User:New': {
       "FirstName": "Jon",
       "LastName": "Snow",
@@ -901,7 +898,7 @@ const pactum = require('pactum');
 const stash = pactum.stash;
 
 before(() => {
-  stash.loadDataTemplates({
+  stash.addDataTemplate({
     'User:New': {
       "FirstName": "Jon",
       "LastName": "Snow",
@@ -968,28 +965,28 @@ it('should add a user with address', async () => {
 });
 ```
 
-#### Data Map
+#### Data Map (Data References)
 
 A Data Map is a collection of data that can be referenced in data templates or tests. The major differences between a data template & a data map are
 
 * When a data template is used, the current object will be replaced.
 * When a data map is used, the current object's property value will be replaced.
 
-Use `stash.loadDataMaps` to add a data map. To use the map in the tests or in the template, use `@DATA:MAP::<json-query>@` as the value.
+Use `stash.addDataMap` to add a data map. To use the map in the tests or in the template, use `@DATA:MAP::<json-query>@` as the value.
 
 ```javascript
 const pactum = require('pactum');
 const stash = pactum.stash;
 
 before(() => {
-  stash.loadDataMaps({
+  stash.addDataMap({
     'User': {
       'FirstName': 'Jon',
       'LastName': 'Snow',
       'Country': 'North'
     }
   });
-  stash.loadDataTemplates({
+  stash.addDataTemplate({
     'User:New': {
       "FirstName": "@DATA:MAP::User.FirstName@",
       "LastName": "@DATA:MAP::User.LastName@",
@@ -1019,7 +1016,7 @@ const pactum = require('pactum');
 const stash = pactum.stash;
 
 before(() => {
-  stash.loadDataMaps({
+  stash.addDataMap({
     'User': {
       'Default': {
         'FirstName': '@DATA:MAP::User.FirstNames[0]@',
@@ -1033,10 +1030,40 @@ before(() => {
 });
 ```
 
+#### Data Functions (Data References)
+
+A Data Function is a custom data handler that returns some sort of data that can be referenced in data templates or tests. 
+
+Use `handler.addDataHandler` to add a custom data handler function. To use the function in the tests or in the template, use `@DATA:FUN::<handler-name>@` as the value.
+
+```javascript
+const pactum = require('pactum');
+const handler = pactum.handler;
+
+before(() => {
+  handler.addDataHandler('GetTimeStamp', () => {
+    return Date.now();
+  });
+  handler.addDataHandler('GetAuthToken', () => {
+    return 'Basic some-token';
+  });
+});
+
+it('order an item', async () => {
+  await pactum.spec()
+    .post('/api/order')
+    .withHeaders('Authorization', '@DATA:FUN::GetAuthToken@')
+    .withJson({
+      'Item': 'Sword',
+      'CreatedAt': '@DATA:FUN::GetTimeStamp@'
+    });
+});
+```
+
 ## Next
 
 ----------------------------------------------------------------------------------------------------------------
 
-<a href="https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing" >
-  <img src="https://img.shields.io/badge/NEXT-Component%20Testing-blue" alt="Component Testing" align="right" style="display: inline;" />
+<a href="https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server" >
+  <img src="https://img.shields.io/badge/NEXT-Mock%20Server-blue" alt="Mock Server" align="right" style="display: inline;" />
 </a>

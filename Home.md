@@ -14,13 +14,12 @@ This library can be integrated with test runners like **cucumber**, **mocha**, *
 
 This readme offers an introduction to the library. For more information visit the following links.
 
-* [API Testing](https://github.com/ASaiAnudeep/pactum/wiki)
+* [API Testing](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing)
+* [Mock Server](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)
 * [Component Testing](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)
 * [Contract Testing](https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing)
   * [Consumer Testing](https://github.com/ASaiAnudeep/pactum/wiki/Consumer-Testing)
   * [Provider Verification](https://github.com/ASaiAnudeep/pactum/wiki/Provider-Verification)
-* [Interactions](https://github.com/ASaiAnudeep/pactum/wiki/Interactions)
-* [Mock Server](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)
 
 ## Installation
 
@@ -43,21 +42,23 @@ Tests in **pactum** are clear and comprehensive. It uses numerous descriptive me
 
 ### Simple Test Cases
 
+#### Using Mocha
+
 Running simple api test expectations.
 
 ```javascript
 const pactum = require('pactum');
 
 it('should be a teapot', async () => {
-  await pactum
+  await pactum.spec()
     .get('http://httpbin.org/status/418')
     .expectStatus(418);
 });
 
 it('should save a new user', async () => {
-  await pactum
+  await pactum.spec()
     .post('https://jsonplaceholder.typicode.com/users')
-    .withHeader('Authorization', 'Basic xxxx')
+    .withHeaders('Authorization', 'Basic xxxx')
     .withJson({
       name: 'bolt',
       email: 'bolt@swift.run'
@@ -71,6 +72,37 @@ it('should save a new user', async () => {
 mocha /path/to/test
 ```
 
+#### Using Cucumber
+
+```javascript
+// steps.js
+const pactum = require('pactum');
+const { Given, When, Then, Before } = require('cucumber');
+
+let spec = pactum.spec();
+
+Before(() => { spec = pactum.spec(); });
+
+Given('I make a GET request to {string}', function (url) {
+  spec.get(url);
+});
+
+When('I receive a response', async function () {
+  await spec.toss();
+});
+
+Then('response should have a status {int}', async function (code) {
+  spec.response().should.have.status(code);
+});
+```
+
+```gherkin
+Scenario: Check TeaPot
+  Given I make a GET request to "http://httpbin.org/status/418"
+  When I receive a response
+  Then response should have a status 200
+```
+
 ### Complex HTTP Assertions
 
 It allows verification of returned status codes, headers, body, json objects, json schemas & response times. Learn more about available assertions at [API Testing](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing#resonse-validation)
@@ -79,7 +111,7 @@ Running complex component test expectations.
 
 ```javascript
 it('should have a user with id', () => {
-  return pactum
+  return pactum.spec()
     .get('https://jsonplaceholder.typicode.com/users/1')
     .expectStatus(201)
     .expectHeaderContains('content-type', 'application/json')
@@ -144,7 +176,7 @@ describe('Chai Like Assertions', () => {
 We can also add custom expect handlers that are ideal to make much more complicated assertions by taking advantage of popular assertion libraries like [chai](https://www.npmjs.com/package/chai)
 
 ```javascript
-await pactum
+await pactum.spec()
   .post('https://jsonplaceholder.typicode.com/posts')
   .withJson({
     title: 'foo',
@@ -164,11 +196,11 @@ const pactum = require('pactum');
 const expect = require('chai').expect;
 
 it('should return all posts and first post should have comments', async () => {
-  const postID = await pactum
+  const postID = await pactum.spec()
     .get('http://jsonplaceholder.typicode.com/posts')
     .expectStatus(200)
     .returns('[0].id');
-  const response = await pactum
+  const response = await pactum.spec()
     .get(`http://jsonplaceholder.typicode.com/posts/${postID}/comments`)
     .expectStatus(200);
   const comments = response.json;
@@ -181,7 +213,7 @@ it('should return all posts and first post should have comments', async () => {
 Some API operations will take time & for such scenarios **pactum** allows us to add custom retry handlers that will wait for specific conditions to happen before attempting to make assertions on the response. (*Make sure to update test runners default timeout*) 
 
 ```javascript
-await pactum
+await pactum.spec()
   .get('https://jsonplaceholder.typicode.com/posts/12')
   .retry({
     count: 2,
@@ -198,14 +230,14 @@ Data management is made easy with this library by using the concept of *Data Tem
 ```javascript
 const stash = pactum.stash;
 
-stash.loadDataTemplates({
+stash.addDataTemplate({
   'User.New': {
     FirstName: 'Jon',
     LastName: 'Snow'
   }      
 });
 
-await pactum
+await pactum.spec()
   .post('/api/users')
   // json will be replaced with above template & overrides last name
   .withJson({
@@ -235,7 +267,7 @@ before(() => {
 });
 
 it('should get jon snow details', () => {
-  return pactum
+  return pactum.spec()
     // adds interaction to mock server & removes it after the spec
     .useInteraction({
       get: '/api/address/4',
@@ -294,7 +326,7 @@ before(async () => {
 });
 
 it('GET - one interaction', async () => {
-  await pactum
+  await pactum.spec()
     .usePactInteraction({
       provider: 'projects-service',
       state: 'when there is a project with id 1',
@@ -349,7 +381,7 @@ Learn more about **pactum** as a provider verifier at [Provider Verification](ht
 
 Mock Server allows you to mock any server or service via HTTP or HTTPS, such as a REST endpoint. Simply it is a simulator for HTTP-based APIs.
 
-**pactum** can act as a standalone *mock server* or as a *service virtualization* tool. It comes with a **powerful request & response matching**.
+**pactum** can act as a standalone *mock server* or as a *service virtualization* tool. It comes with a **powerful request & response matching** and out of the box **Data Management**.
 
 Running **pactum** as a standalone *mock server*.
 

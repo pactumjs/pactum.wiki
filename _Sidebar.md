@@ -1,5 +1,7 @@
 * [**Pactum**](https://github.com/ASaiAnudeep/pactum/wiki)
 * [**API Testing**](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing)
+* [**Integration Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Integration-Testing)
+* [**Data Management**](https://github.com/ASaiAnudeep/pactum/wiki/Data-Management)
 * [**Mock Server**](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)
 * [**Component Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)
 * [**Contract Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing)

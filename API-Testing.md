@@ -446,7 +446,8 @@ it('get people', async () => {
 Performs partial deep equal. 
 
 * Allows Regular Expressions.
-* Allows JavaScript Expressions.
+* Allows Assert Expressions.
+* Allows Assert Handlers.
 * Order of items in an array doesn't matter.
 
 ```javascript
@@ -467,27 +468,111 @@ it('posts should have a item with title -"some title"', async () => {
 });
 ```
 
-###### JS Expressions
+###### Assert Expressions
 
-JS Expressions help to perform custom & complex assertions on a JSON. A JS Expression should start with `@(` & end with `)@`. 
+Assert Expressions helps to run custom JavaScript code on a JSON that performs user defined assertions. 
 
-Expression should
- * be a valid JavaScript expression.
- * have `$` to represent current value.
- * return a *boolean*.
+ * Expression should contain `$V` to represent current value.
+ * Expression should be a valid JavaScript code.
+ * Expression should return a *boolean*.
+
+*Note* - *String containing **$V** will be automatically treated as a Assert Expression* 
 
 ```javascript
 it('get users', async () => {
-  const response = await pactum.spec()
+  await pactum.spec()
     .get('/api/users')
-    .expectStatus(200)
-    .expectJsonLike('@( $.length === 10 )@'); // api should return an array with length 10
+    .expectJsonLike('$V.length === 10'); // api should return an array with length 10
+    .expectJsonLike([
+      {
+        id: 'typeof $V === "string"',
+        name: 'jon',
+        age: '$V > 30' // age should be greater than 30 
+      }
+    ]);
+});
+```
+
+You are also allowed to change the default value `$V` to some other string based on your usage. *Be cautious that all the strings containing the new value will be treated as assert expressions and pactum will try to evaluate it as a javascript code*.
+
+```javascript
+pactum.settings.setAssertExpressionIncludes('$');
+
+it('get users', async () => {
+  await pactum.spec()
+    .get('/api/users')
     .expectJsonLike([
       {
         name: 'jon',
-        age: '@( $ > 30 )@' // age should be greater than 30
+        age: '$ > 30' // age should be greater than 30 
       }
-    ])
+    ]);
+});
+```
+
+###### Assert Handlers
+
+Assert Handlers helps us to reuse the custom JavaScript assertion code on a JSON. With this we can easily extend the capabilities of `expectJsonLike` to solve complex assertions.I
+ * Expression should start with `#` and followed by handler name.
+ * Handler function should return a *boolean*.
+
+*Note* - *String starting with **#** will be automatically treated as a Assert Handler*. 
+
+Handlers is a powerful concept in pactum that helps to reuse different things. To add a assert handler use `handler.addAssertHandler` function.
+
+* First param will be the name of the assert handler which will be used in `expectJsonLike` to refer it.
+* Second param will be a function that accepts a context object as an argument. Context object will have `data` property that will represent the current value in JSON. It also includes optional `args` property that includes custom arguments. 
+
+```javascript
+pactum.handler.addAssertHandler('number', (ctx) => {
+  return typeof ctx.data === 'number';
+});
+
+it('get users', async () => {
+  await pactum.spec()
+    .get('/api/users')
+    .expectJsonLike([
+      {
+        id: '#number',
+        name: 'jon'
+      }
+    ]);
+});
+```
+
+Custom arguments can be passed to the handler function by using comma separated values after `:`.
+
+```javascript
+pactum.handler.addAssertHandler('type', (ctx) => {
+  return typeof ctx.data === ctx.args[0];
+});
+
+it('get users', async () => {
+  await pactum.spec()
+    .get('/api/users')
+    .expectJsonLike([
+      {
+        id: '#type:number',
+        name: 'jon'
+      }
+    ]);
+});
+```
+
+You are also allowed to change the default value `#` to some other string based on your usage. *Be cautious that all the strings starting with the new value will be treated as assert handlers*.
+
+```javascript
+pactum.settings.setAssertHandlerStartsWith('##');
+
+it('get users', async () => {
+  await pactum.spec()
+    .get('/api/users')
+    .expectJsonLike([
+      {
+        id: '##handlerName:arg1,arg2',
+        name: 'jon'
+      }
+    ]);
 });
 ```
 

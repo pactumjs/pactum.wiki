@@ -496,7 +496,7 @@ it('get users', async () => {
 You are also allowed to change the default value `$V` to some other string based on your usage. *Be cautious that all the strings containing the new value will be treated as assert expressions and pactum will try to evaluate it as a javascript code*.
 
 ```javascript
-pactum.settings.setAssertExpressionIncludes('$');
+pactum.settings.setAssertExpressionStrategy({ includes: '$' });
 
 it('get users', async () => {
   await pactum.spec()
@@ -512,7 +512,8 @@ it('get users', async () => {
 
 ###### Assert Handlers
 
-Assert Handlers helps us to reuse the custom JavaScript assertion code on a JSON. With this we can easily extend the capabilities of `expectJsonLike` to solve complex assertions.I
+Assert Handlers helps us to reuse the custom JavaScript assertion code on a JSON. With this we can easily extend the capabilities of `expectJsonLike` to solve complex assertions.
+
  * Expression should start with `#` and followed by handler name.
  * Handler function should return a *boolean*.
 
@@ -562,7 +563,7 @@ it('get users', async () => {
 You are also allowed to change the default value `#` to some other string based on your usage. *Be cautious that all the strings starting with the new value will be treated as assert handlers*.
 
 ```javascript
-pactum.settings.setAssertHandlerStartsWith('##');
+pactum.settings.setAssertHandlerStrategy({ starts: '##' });
 
 it('get users', async () => {
   await pactum.spec()
@@ -581,6 +582,9 @@ it('get users', async () => {
 Allows validation of specific part in a JSON. See [json-query](https://www.npmjs.com/package/json-query) for more usage details.
 
 * Performs partial deep equal.
+* Allows Regular Expressions.
+* Allows Assert Expressions.
+* Allows Assert Handlers.
 * Order of items in an array doesn't matter.
 
 ```javascript

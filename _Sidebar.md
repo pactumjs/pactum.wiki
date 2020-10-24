@@ -2,6 +2,7 @@
 * [**API Testing**](https://github.com/ASaiAnudeep/pactum/wiki/API-Testing)
 * [**Integration Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Integration-Testing)
 * [**E2E Testing**](https://github.com/ASaiAnudeep/pactum/wiki/E2E-Testing)
+* [**Matching**](https://github.com/ASaiAnudeep/pactum/wiki/Matching)
 * [**Data Management**](https://github.com/ASaiAnudeep/pactum/wiki/Data-Management)
 * [**Mock Server**](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server)
 * [**Component Testing**](https://github.com/ASaiAnudeep/pactum/wiki/Component-Testing)

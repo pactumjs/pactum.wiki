@@ -426,14 +426,7 @@ mock.start(3000);
 
 ## Matching
 
-In real world applications, sometimes it is hard to match an expected request/response with actual request/response. To overcome such issues, **pactum** provides a mechanism for request & response matching.
-
-It supports following matchers
-
-* `like` or `somethingLike` - matches with the type
-* `regex` or `term` - matches with the regular expression
-* `eachLike` - matches all the elements in the array with the specified type
-* `contains` - checks if actual value contains a specified value in it
+Allows matching of request/response with a set of matchers. See [Matching](https://github.com/ASaiAnudeep/pactum/wiki/Matching) for more usage details.
 
 Matchers can be applied to
 

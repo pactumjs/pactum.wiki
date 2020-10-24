@@ -2,31 +2,31 @@
 
 API Testing in general can greatly improve the efficiency of our testing strategy helping us to deliver software faster than ever. It has many aspects but generally consists of making a request & validating the response. 
 
-*Note: This documentation majorly focuses on request making & response validation. Advanced features are covered in places where it makes more sense.*
+*Note: This documentation majorly focuses on request making & response validation. Advanced features of API Testing are covered in the following sections.*
 
-## Table of contents
+## Table of Contents
 
 * [Getting Started](#getting-started)
-* [API](#api)
-  * [Testing Style](#testing-style)
-  * [Request Making](#request-making)
-    * [Query Params](#query-params)
-    * [Headers](#headers)
-    * [Body](#body)
-    * [Form Data](#form-data)
-    * [GraphQL](#graphql)
-    * [Request Timeout](#request-timeout)
-  * [Response Validation](#response-validation)
-    * [Status & Headers & Response Time](#status-&-headers-&-response-time)
-    * [JSON](#json)
-      * [expectJson](#expectJson)
-      * [expectJsonLike](#expectJsonLike)
-      * [expectJsonSchema](#expectJsonSchema)
-      * [expectJsonAt](#expectJsonAt)
-      * [expectJsonLikeAt](#expectJsonLikeAt)
-      * [expectJsonMatch](#expectJsonMatch)
-    * [Custom Validations](#custom-validations)
-  * [Request Settings](#request-settings)
+* [Testing Style](#testing-style)
+* [Request Making](#request-making)
+  * [Query Params](#query-params)
+  * [Headers](#headers)
+  * [Body](#body)
+  * [Form Data](#form-data)
+  * [GraphQL](#graphql)
+  * [Request Timeout](#request-timeout)
+* [Response Validation](#response-validation)
+  * [Status & Headers & Response Time](#status-&-headers-&-response-time)
+  * [JSON](#json)
+    * [expectJson](#expectJson)
+    * [expectJsonAt](#expectJsonAt)
+    * [expectJsonLike](#expectJsonLike)
+    * [expectJsonLikeAt](#expectJsonLikeAt)
+    * [expectJsonSchema](#expectJsonSchema)
+    * [expectJsonSchemaAt](#expectJsonSchemaAt)
+    * [expectJsonMatch](#expectJsonMatch)
+  * [Custom Validations](#custom-validations)
+* [Request Settings](#request-settings)
 * [Next](#next)
 
 ## Getting Started
@@ -69,9 +69,7 @@ Running the test
 mocha test.js
 ```
 
-## API
-
-### Testing Style
+## Testing Style
 
 Tests in **pactum** are clear and comprehensive. It uses numerous descriptive methods to build your requests and expectations.
 
@@ -160,7 +158,7 @@ describe('should have a user with name bolt', () => {
 });
 ```
 
-### Request Making
+## Request Making
 
 The request method indicates the method to be performed on the resource identified by the given Request-URI.
 
@@ -189,9 +187,9 @@ To pass additional parameters to the request, we can chain or use the following 
 | `withCore`                | http request options                      |
 | `withAuth`                | basic auth details                        |
 | `__setLogLevel`           | sets log level for troubleshooting        |
-| `toss`                    | runs the spec & returns a promise         |
+| `toss` (optional)         | runs the spec & returns a promise         |
 
-#### Query Params
+### Query Params
 
 Use `withQueryParams` to pass query parameters to the request.
 
@@ -207,7 +205,7 @@ it('get random male user from India', async () => {
 });
 ```
 
-#### Headers
+### Headers
 
 Use `withHeaders` to pass headers to the request.
 
@@ -223,7 +221,7 @@ it('get all comments', async () => {
 });
 ```
 
-#### Body
+### Body
 
 Use `withBody` or `withJson` methods to pass the body to the request.
 
@@ -249,7 +247,7 @@ it('post json object', async () => {
 });
 ```
 
-#### Form Data
+### Form Data
 
 Use `withForm` or `withMultiPartFormData` to pass form data to the request.
 
@@ -298,7 +296,7 @@ it('post with multipart form data', async () => {
 });
 ```
 
-#### GraphQL
+### GraphQL
 
 Use `withGraphQLQuery` or `withGraphQLVariables` to pass GraphQL data to the request. *Works for only POST requests.*
 
@@ -325,7 +323,7 @@ it('post graphql query & variables', async () => {
 });
 ```
 
-#### Request Timeout
+### Request Timeout
 
 By default, pactum's request will timeout after 3000 ms. To increase the timeout for the current request use the `withRequestTimeout` method. **Make Sure To Increase The Test Runners Timeout As Well**
 
@@ -347,7 +345,7 @@ it('some action that will take more time to complete', async () => {
 
 
 
-### Response Validation
+## Response Validation
 
 Expectations help to assert the response received from the server.
 
@@ -368,7 +366,7 @@ Expectations help to assert the response received from the server.
 | `expectJsonMatch`       | check json to match                     |
 | `expectResponseTime`    | check response time                     |
 
-#### Status & Headers & Response Time
+### Status & Headers & Response Time
 
 Expecting Status Code & Headers from the response.
 
@@ -388,15 +386,15 @@ it('get post with id 1', async () => {
 });
 ```
 
-##### expectResponseTime
+#### expectResponseTime
 
 Checks if the request is completed within a specified duration (ms).
 
-#### JSON
+### JSON
 
 Most REST APIs will return a JSON response. This library has few methods to validate a JSON response in many aspects.
 
-##### expectJson
+#### expectJson
 
 Performs deep equal.
 
@@ -417,7 +415,7 @@ it('get post with id 1', async () => {
 });
 ```
 
-##### expectJsonAt
+#### expectJsonAt
 
 Allows validation of specific part in a JSON. See [json-query](https://www.npmjs.com/package/json-query) for more usage details.
 
@@ -441,7 +439,7 @@ it('get people', async () => {
 });
 ```
 
-##### expectJsonLike
+#### expectJsonLike
 
 Performs partial deep equal. 
 
@@ -468,7 +466,7 @@ it('posts should have a item with title -"some title"', async () => {
 });
 ```
 
-###### Assert Expressions
+##### Assert Expressions
 
 Assert Expressions helps to run custom JavaScript code on a JSON that performs user defined assertions. 
 
@@ -510,7 +508,7 @@ it('get users', async () => {
 });
 ```
 
-###### Assert Handlers
+##### Assert Handlers
 
 Assert Handlers helps us to reuse the custom JavaScript assertion code on a JSON. With this we can easily extend the capabilities of `expectJsonLike` to solve complex assertions.
 
@@ -577,7 +575,7 @@ it('get users', async () => {
 });
 ```
 
-##### expectJsonLikeAt
+#### expectJsonLikeAt
 
 Allows validation of specific part in a JSON. See [json-query](https://www.npmjs.com/package/json-query) for more usage details.
 
@@ -604,7 +602,7 @@ it('get people', async () => {
 });
 ```
 
-##### expectJsonSchema
+#### expectJsonSchema
 
 Allows validation of the schema of a JSON. See [json-schema](https://json-schema.org/learn/) for more usage details.
 
@@ -631,7 +629,7 @@ it('get people', async () => {
 });
 ```
 
-##### expectJsonSchemaAt
+#### expectJsonSchemaAt
 
 Allows validation of the schema of a JSON at a specific place. See [json-schema](https://json-schema.org/learn/) for more usage details.
 
@@ -653,9 +651,9 @@ it('get people', async () => {
 });
 ```
 
-##### expectJsonMatch
+#### expectJsonMatch
 
-Allows validation of JSON with a set of matchers. See [matching](https://github.com/ASaiAnudeep/pactum/wiki/Mock-Server#matching) for more usage details.
+Allows validation of JSON with a set of matchers. See [Matching](https://github.com/ASaiAnudeep/pactum/wiki/Matching) for more usage details.
 
 ```javascript
 const { like } = pactum.matchers;
@@ -671,11 +669,11 @@ it('get people', async () => {
 });
 ```
 
-#### Custom Validations
+### Custom Validations
 
 You can also add custom expect handlers to this library for making much more complicated assertions that are ideal to your requirement. You can bring your own assertion library or take advantage of popular libraries like [chai](https://www.npmjs.com/package/chai).
 
-##### AdHoc
+#### AdHoc
 
 You can simply pass a function as a parameter to `expect` & then write your logic that performs assertions. A *context* object is passed to the handler function which contains *req* (request) & *res* (response) objects.
 
@@ -697,7 +695,7 @@ it('post should have a item with title -"some title"', async () => {
 });
 ```
 
-##### Common
+#### Common
 
 There might be a use case where you wanted to perform the same set of assertions. For such scenarios, you can add custom expect handlers that can be used at different places. A *context* object is passed to the handler function which contains *req* (request) & *res* (response) objects & *data* (custom data).
 
@@ -763,11 +761,11 @@ it('should have a post with id 5', async () => {
 });
 ```
 
-### Request Settings
+## Request Settings
 
 This library also offers us to set default options for all the requests that are sent through it.
 
-#### setBaseUrl
+### setBaseUrl
 
 Sets the base URL for all the HTTP requests.
 
@@ -786,7 +784,7 @@ it('should have a post with id 5', async () => {
 });
 ```
 
-#### setDefaultTimeout
+### setDefaultTimeout
 
 Sets the default timeout for all the HTTP requests.
 The default value is **3000 ms**
@@ -795,7 +793,7 @@ The default value is **3000 ms**
 pactum.request.setDefaultTimeout(5000);
 ```
 
-#### setDefaultHeaders
+### setDefaultHeaders
 
 Sets default headers for all the HTTP requests.
 

@@ -25,6 +25,7 @@ API Testing in general can greatly improve the efficiency of our testing strateg
     * [expectJsonSchema](#expectJsonSchema)
     * [expectJsonSchemaAt](#expectJsonSchemaAt)
     * [expectJsonMatch](#expectJsonMatch)
+    * [expectJsonMatchAt](#expectJsonMatchAt)
   * [Custom Validations](#custom-validations)
 * [Request Settings](#request-settings)
 * [Next](#next)
@@ -349,22 +350,23 @@ it('some action that will take more time to complete', async () => {
 
 Expectations help to assert the response received from the server.
 
-| Method                  | Description                             |
-| ----------------------- | --------------------------------------- |
-| `expect`                | runs custom expect handler              |
-| `expectStatus`          | check HTTP status                       |
-| `expectHeader`          | check HTTP header key + value           |
-| `expectHeaderContains`  | check HTTP header key + partial value   |
-| `expectBody`            | check exact match of body               |
-| `expectBodyContains`    | check body contains the value           |
-| `expectJson`            | check exact match of json               |
-| `expectJsonAt`          | check json using **json-query**         |
-| `expectJsonLike`        | check loose match of json               |
-| `expectJsonLikeAt`      | check json like using **json-query**    |
-| `expectJsonSchema`      | check json schema                       |
-| `expectJsonSchemaAt`    | check json schema using **json-query**  |
-| `expectJsonMatch`       | check json to match                     |
-| `expectResponseTime`    | check response time                     |
+| Method                  | Description                               |
+| ----------------------- | ----------------------------------------- |
+| `expect`                | runs custom expect handler                |
+| `expectStatus`          | check HTTP status                         |
+| `expectHeader`          | check HTTP header key + value             |
+| `expectHeaderContains`  | check HTTP header key + partial value     |
+| `expectBody`            | check exact match of body                 |
+| `expectBodyContains`    | check body contains the value             |
+| `expectJson`            | check exact match of json                 |
+| `expectJsonAt`          | check json using **json-query**           |
+| `expectJsonLike`        | check loose match of json                 |
+| `expectJsonLikeAt`      | check json like using **json-query**      |
+| `expectJsonSchema`      | check json schema                         |
+| `expectJsonSchemaAt`    | check json schema using **json-query**    |
+| `expectJsonMatch`       | check json to match                       |
+| `expectJsonMatchAt`     | check json to match using **json-query**  |
+| `expectResponseTime`    | check response time                       |
 
 ### Status & Headers & Response Time
 
@@ -663,6 +665,24 @@ it('get people', async () => {
     .get('https://some-api/people')
     .expectStatus(200)
     .expectJsonMatch({
+      id: like(1),
+      name: 'jon'
+    });
+});
+```
+
+#### expectJsonMatchAt
+
+Allows validation of specific part in a JSON with a set of matchers. See [Matching](https://github.com/ASaiAnudeep/pactum/wiki/Matching) for more usage details. See [json-query](https://www.npmjs.com/package/json-query) for more usage details.
+
+```javascript
+const { like } = pactum.matchers;
+
+it('get people', async () => {
+  const response = await pactum.spec()
+    .get('https://some-api/people')
+    .expectStatus(200)
+    .expectJsonMatchAt('people[0]', {
       id: like(1),
       name: 'jon'
     });

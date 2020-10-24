@@ -367,6 +367,7 @@ Expectations help to assert the response received from the server.
 | `expectJsonMatch`       | check json to match                       |
 | `expectJsonMatchAt`     | check json to match using **json-query**  |
 | `expectResponseTime`    | check response time                       |
+| `wait`                  | wait before performing validation         |
 
 ### Status & Headers & Response Time
 

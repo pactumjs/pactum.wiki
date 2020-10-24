@@ -281,6 +281,18 @@ it('some background process', () => {
 });
 ```
 
+We can also use `wait` method to pause the validation for the background process to complete.
+
+```javascript
+it('some background process', () => {
+  await pactum.spec()
+    .useMockInteraction('get product')
+    .post('/api/process')
+    .expectStatus(202)
+    .wait(1000);
+});
+```
+
 ### Using Remote Mock Server
 
 For some reasons, you want the mock server to be independent of component tests & you still want the ability to control it remotely while running your api tests. This can be achieved through `mock.useRemoteServer` function. While using remote server, all the existing functions will return promises.

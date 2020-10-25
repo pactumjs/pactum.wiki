@@ -2,7 +2,7 @@
 
 API Testing in general can greatly improve the efficiency of our testing strategy helping us to deliver software faster than ever. It has many aspects but generally consists of making a request & validating the response. 
 
-*Note: This documentation majorly focuses on request making & response validation. Advanced features of API Testing are covered in the following sections.*
+*Note: This documentation majorly focuses on request making & response validation. Advanced features of API Testing are covered in the next sections.*
 
 ## Table of Contents
 

@@ -294,7 +294,7 @@ The final way of adding behavior to the mock server is through pact interactions
 Major differences between mock & pact interactions are
 
 * Pact Interactions generate a contract file which is later used for [Contract Testing](https://github.com/ASaiAnudeep/pactum/wiki/Contract-Testing)
-* Performs a **strong match** on tje received request's query params & JSON body.
+* Performs a **strong match** on the received request's query params & JSON body.
 * Performs a **loose match** on the received request's headers.
 
 Use `addPactInteraction` to add a pact interaction to the server. It returns a string containing the id of the interaction. (*This id will be useful when you want to add assertions based on the call count or to check whether the interaction is exercised or not.*)

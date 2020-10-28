@@ -515,7 +515,7 @@ it('get users', async () => {
 
 Assert Handlers helps us to reuse the custom JavaScript assertion code on a JSON. With this we can easily extend the capabilities of `expectJsonLike` to solve complex assertions.
 
- * Expression should start with `#` and followed by handler name.
+ * Handler name will be prefixed with `#`.
  * Handler function should return a *boolean*.
 
 *Note* - *String starting with **#** will be automatically treated as a Assert Handler*. 

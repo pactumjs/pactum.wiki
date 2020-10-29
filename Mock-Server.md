@@ -348,7 +348,12 @@ mock.addPactInteraction({
 
 ### Handlers
 
-Mock handlers help us to reuse same kind of interactions with modifications. Use `handler.addMockInteractionHandler` or `handler.addPactInteractionHandler` functions to temporarily store interactions & later use the handler name to add them to the mock server.
+Interaction handlers help us to reuse same kind of interactions with modifications. Use `handler.addMockInteractionHandler` or `handler.addPactInteractionHandler` functions to temporarily store interactions & later use the handler name to add them to the mock server.
+
+It accepts two arguments
+
+* handler name - a string to refer the interaction later
+* callback function - it should return a mock interaction or reference to other interaction
 
 ```javascript
 const mock = pactum.mock;
@@ -374,6 +379,44 @@ handler.addMockInteractionHandler('get product', (ctx) => {
 
 mock.addMockInteraction('get product', { product: 'iPhone', inStock: true });
 mock.addMockInteraction('get product', { product: 'iPhone', inStock: false });
+
+mock.start(3000);
+```
+
+Interaction handlers can refer other interaction handlers to make them more reusable. Instead of returning interaction, return an object with `name` & optional `data` property.
+
+```javascript
+const mock = pactum.mock;
+const handler = pactum.handler;
+
+handler.addMockInteractionHandler('get product', (ctx) => {
+  return {
+    withRequest: {
+      method: 'GET',
+      path: '/api/inventory',
+      query: {
+        product: ctx.data.product
+      }
+    },
+    willRespondWith: {
+      status: 200,
+      body: {
+        "InStock": ctx.data.inStock
+      }
+    }
+  }    
+});
+
+handler.addMockInteractionHandler('get product in stock', () => {
+  return { name: 'get product', data: { product: 'iPhone', inStock: true } };   
+});
+
+handler.addMockInteractionHandler('get product out of stock', () => {
+  return { name: 'get product', data: { product: 'iPhone', inStock: false } };   
+});
+
+mock.addMockInteraction('get product in stock');
+mock.addMockInteraction('get product out of stock');
 
 mock.start(3000);
 ```

@@ -165,14 +165,14 @@ Lets say the response is
 */
 ```
 
-To later refer the stored value, you need to use `@DATA:STR::<name>@` or `@DATA:STR::<name><json-query>@` as a place holder in the requests.
+To later refer the stored value, you need to use `$S{<name>}` or `$S{<name><json-query>}` as a place holder in the requests.
 
 ```javascript
 // It will make a GET request to http://jsonplaceholder.typicode.com/posts/1
 await pactum.spec()
-  .get('http://jsonplaceholder.typicode.com/posts/@DATA:STR::FirstPost.id@')
+  .get('http://jsonplaceholder.typicode.com/posts/$S{FirstPost.id}')
   .withJson({
-    id: '@DATA:STR::FirstPost.id@'
+    id: '$S{FirstPost.id}'
     title: 'new title'
   });
 });
@@ -190,7 +190,7 @@ await pactum.spec()
 await pactum.spec()
   .post('http://jsonplaceholder.typicode.com/posts')
   .withJson({
-    data: '@DATA:STR::SecondPost@'
+    data: '$S{SecondPost}'
   });
 });
 ```

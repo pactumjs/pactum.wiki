@@ -223,7 +223,7 @@ it('create new user', async () => {
 it('validate new user details', async () => {
   await pactum.spec()
     .get('/api/users')
-    .withQueryParams('id', '@DATA:STR::UserId@')
+    .withQueryParams('id', '$S{UserId}')
     .expectStatus(200);
 });
 ```

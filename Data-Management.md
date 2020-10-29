@@ -193,7 +193,7 @@ A Data Map is a collection of data that can be referenced in data templates or t
 * When a data template is used, the current object will be replaced.
 * When a data map is used, the current object's property value will be replaced.
 
-Use `stash.addDataMap` to add a data map. To use the map in the tests or in the template, use `@DATA:MAP::<json-query>@` as the value.
+Use `stash.addDataMap` to add a data map. To use the map in the tests or in the template, use `$M{<json-query>}` as the value.
 
 ```javascript
 const pactum = require('pactum');
@@ -209,9 +209,9 @@ before(() => {
   });
   stash.addDataTemplate({
     'User:New': {
-      "FirstName": "@DATA:MAP::User.FirstName@",
-      "LastName": "@DATA:MAP::User.LastName@",
-      "FullName": "@DATA:MAP::User.FirstName@ @DATA:MAP::User.LastName@",
+      "FirstName": "$M{User.FirstName}",
+      "LastName": "$M{User.LastName}",
+      "FullName": "$M{User.FirstName} $M{User.LastName}",
       "Age": 26,
       "Gender": "male",
       "House": "Castle Black"
@@ -241,8 +241,8 @@ before(() => {
   stash.addDataMap({
     'User': {
       'Default': {
-        'FirstName': '@DATA:MAP::User.FirstNames[0]@',
-        'LastName': '@DATA:MAP::User.LastNames[0]@',
+        'FirstName': '$M{User.FirstNames[0]}',
+        'LastName': '$M{User.LastNames[0]}',
         'Country': 'North'
       },
       'FirstNames': [ 'Jon', 'Ned', 'Ary' ],
@@ -256,7 +256,7 @@ before(() => {
 
 Data Functions can ease up your life when working with dynamic values. A Data Function is a custom data handler function that returns some sort of data that can be referenced later.
 
-Use `handler.addDataFunHandler` to add a custom data function handler. To use the data function in the tests or in the template, use `@DATA:FUN::<handler-name>@`.
+Use `handler.addDataFunHandler` to add a custom data function handler. To use the data function in the tests or in the template, use `$F{<handler-name>}`.
 
 ```javascript
 const pactum = require('pactum');
@@ -271,14 +271,14 @@ handler.addDataFunHandler('GetAuthToken', () => {
 
 await pactum.spec()
   .post('/api/order')
-  .withHeaders('Authorization', '@DATA:FUN::GetAuthToken@')
+  .withHeaders('Authorization', '$F{GetAuthToken}')
   .withJson({
     'Item': 'Sword',
-    'CreatedAt': '@DATA:FUN::GetTimeStamp@'
+    'CreatedAt': '$F{GetTimeStamp}'
   });
 ```
 
-Data functions also accepts custom data as arguments in the form of array. To pass data use comma separated values after handler name `@DATA:FUN::<handler-name>:<arg1>,<arg2>@`.
+Data functions also accepts custom data as arguments in the form of array. To pass data use comma separated values after handler name `$F{<handler-name>:<arg1>,<arg2>}`.
 
 ```javascript
 handler.addDataFunHandler('GetFormattedDate', (ctx) => {
@@ -296,8 +296,8 @@ await pactum.spec()
   .post('/api/order')
   .withJson({
     'Item': 'Sword',
-    'CreatedAt': '@DATA:FUN::GetFormattedDate:dddd@',
-    'Qty': '@DATA:FUN::GetSum:5,10@'
+    'CreatedAt': '$F{GetFormattedDate:dddd}',
+    'Qty': '$F{GetSum:5,10}'
   });
 ```
 
